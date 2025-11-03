@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi primera PWA</title>
+
+  <!-- Vincular el manifest -->
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Control de la barra de navegación -->
+  <meta name="theme-color" content="#2196f3">
+
+  <!-- Añadir íconos (ajusta las rutas según tus imágenes) -->
+  <link rel="icon" href="./icons/icon-192x192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/icon-192x192.png">
+</head>
+<body>
+  <h1>Bienvenido a mi gran PWA</h1>
+  <p>Lo puedes instalar en tu celular 💯</p>
+
+  <button onclick="alert('Hola desde la PWA')">Click aquí</button>
+
+  <ul>
+    <li><a href="./index.html">Inicio</a></li>
+    <li><a href="./login.html">Iniciar Sesión</a></li>
+  </ul>
+
+  <!-- Botón para instalar la app -->
+  <button id="btnInstalar" style="display:none;">Instalar aplicación HERE ▶️</button>
+
+  <script>
+    // Registrar el Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log("✅ Service Worker registrado"))
+        .catch(err => console.error("❌ Error al registrar SW:", err));
+    }
+
+    // Evento para mostrar el botón de instalación
+    let deferredPrompt;
+    const btnInstalar = document.getElementById('btnInstalar');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstalar.style.display = 'block';
+    });
+
+    btnInstalar.addEventListener('click', async () => {
+      btnInstalar.style.display = 'none';
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log(`Instalación: ${outcome}`);
+        deferredPrompt = null;
+      }
+    });
+  </script>
+</body>
+</html>
